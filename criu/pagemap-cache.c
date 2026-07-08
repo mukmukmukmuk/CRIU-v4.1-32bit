@@ -180,7 +180,7 @@ int pmc_fill(pmc_t *pmc, u64 start, u64 end)
 			.flags = 0,
 			.start = pmc->start,
 			.end = pmc->end,
-			.vec = (long)pmc->regs,
+			.vec = (uintptr_t)pmc->regs,
 			.vec_len = pmc->regs_max_len,
 			.max_pages = 0,
 			/*

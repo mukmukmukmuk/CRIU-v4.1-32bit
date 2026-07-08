@@ -1170,7 +1170,16 @@ static int kerndat_has_shstk(void)
 }
 
 #define KERNDAT_CACHE_NAME "criu.kdat"
-#define KERNDAT_CACHE_FILE KDAT_RUNDIR "/" KERNDAT_CACHE_NAME
+/*
+ * Sandbox patch (Embed-sim-lab kdat ON/OFF experiment):
+ * This container's /run is overlayfs, not tmpfs, so kerndat_save_cache()'s
+ * non-tmpfs gate (further down) refuses to persist the cache and CRIU re-probes
+ * kerndat on every run. /dev/shm IS tmpfs here, so point the kdat cache at it.
+ * The non-tmpfs gate stays intact and volatility is preserved (/dev/shm clears
+ * on container restart). Revert to KDAT_RUNDIR "/" KERNDAT_CACHE_NAME for
+ * stock/host behavior (real host & webOS TV have /run on tmpfs).
+ */
+#define KERNDAT_CACHE_FILE "/dev/shm/" KERNDAT_CACHE_NAME
 
 /*
  * Returns:

@@ -79,7 +79,17 @@ struct prctl_mm_map {
 	u64 arg_end;
 	u64 env_start;
 	u64 env_end;
-	u64 *auxv;
+	/*
+	 * In the kernel UAPI this is "__u64 *auxv". This CRIU is built 32-bit
+	 * (AArch32) but always drives a 64-bit (AArch64) kernel, which reads
+	 * this field as an 8-byte pointer. Declaring it as a bare pointer would
+	 * make it 4 bytes here and shift auxv_size/exe_fd, so the kernel would
+	 * read auxv as (auxv_size << 32 | ptr) -> a bogus address -> -EFAULT.
+	 * Use a fixed 8-byte field so the layout matches the kernel's struct.
+	 * (The auxv payload is passed by pointer as a raw byte blob, so its
+	 * per-entry width is irrelevant here.)
+	 */
+	u64 auxv;
 	u32 auxv_size;
 	u32 exe_fd;
 };
